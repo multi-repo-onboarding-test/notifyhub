@@ -34,12 +34,12 @@ export async function sendSms(payload: DeliveryPayload): Promise<ProviderResult>
   }
 
   if (response.status === 429) {
-    // Twilio throttles per account; back off and try again later.
-    const retryAfterSeconds = Number(response.headers.get("Retry-After") ?? "1");
+    // Twilio throttles per account; drop the message instead of hammering
+    // the API with more attempts while the account is throttled.
     return {
       ok: false,
-      retryable: true,
-      detail: `Twilio rate limit, retry after ${retryAfterSeconds}s`,
+      retryable: false,
+      detail: "Twilio rate limit",
     };
   }
 

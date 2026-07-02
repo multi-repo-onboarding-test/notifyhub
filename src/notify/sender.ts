@@ -34,7 +34,7 @@ export async function deliverToProvider(payload: DeliveryPayload): Promise<Provi
       return lastResult;
     }
     if (attempt < config.maxDeliveryAttempts) {
-      await sleep(computeBackoffMs(attempt));
+      await sleep(computeBackoffMs(attempt) * 1000);
     }
   }
   return lastResult;

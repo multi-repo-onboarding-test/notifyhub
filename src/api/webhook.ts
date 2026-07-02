@@ -2,11 +2,13 @@ import { eventsStore } from "../store/events-store";
 import type { DeliveryStatus } from "../types";
 import { isNonEmptyString } from "../util/validate";
 import type { HttpRequest, HttpResponse } from "./events";
+import { handleUrgentRedelivery } from "./urgent";
 
 interface ProviderCallback {
   eventKey: string;
   status: string;
   providerMessageId?: string;
+  priority?: string;
 }
 
 function parseCallback(body: unknown): ProviderCallback | null {
@@ -23,6 +25,7 @@ function parseCallback(body: unknown): ProviderCallback | null {
     providerMessageId: isNonEmptyString(raw.providerMessageId)
       ? raw.providerMessageId
       : undefined,
+    priority: isNonEmptyString(raw.priority) ? raw.priority : undefined,
   };
 }
 
@@ -58,5 +61,11 @@ export async function handleProviderCallback(req: HttpRequest): Promise<HttpResp
   }
 
   eventsStore.setStatus(callback.eventKey, status, callback.providerMessageId);
+
+  if (callback.priority === "urgent" && status === "failed") {
+    const redelivered = await handleUrgentRedelivery(callback.eventKey);
+    return { status: 200, body: { redelivered } };
+  }
+
   return { status: 204, body: {} };
 }

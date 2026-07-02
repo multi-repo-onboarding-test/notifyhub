@@ -27,19 +27,25 @@ function parseCallback(body: unknown): ProviderCallback | null {
 }
 
 function normalizeCallbackStatus(raw: string): DeliveryStatus | null {
-  switch (raw) {
+  let status: DeliveryStatus | null = null;
+  switch (raw.trim().toLowerCase()) {
+    case "accepted":
     case "queued":
-      return "queued";
+      status = "queued";
+    case "sent":
     case "delivered":
-      return "delivered";
+      status = "delivered";
+      break;
+    case "bounce":
     case "bounced":
-      return "bounced";
+      status = "bounced";
+      break;
     case "failed":
     case "undelivered":
-      return "failed";
-    default:
-      return null;
+      status = "failed";
+      break;
   }
+  return status;
 }
 
 /**
